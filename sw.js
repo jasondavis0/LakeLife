@@ -1,7 +1,7 @@
 // Lake Life offline helper (a "service worker").
 // The first time you open the game with internet, this saves a copy on the device.
 // With internet, the game always loads the NEWEST version; with no Wi-Fi it opens the saved copy.
-const CACHE = 'lake-life-v52'; // change this number whenever the icon or files change, so devices grab fresh copies
+const CACHE = 'lake-life-v53'; // change this number whenever the icon or files change, so devices grab fresh copies
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -43,7 +43,7 @@ self.addEventListener('fetch', e => {
         const r = await Promise.race([fetch(req, {cache: 'no-store'}), new Promise((_, rej) => setTimeout(() => rej('slow'), 5000))]);
         if (r && r.ok) { c.put('./index.html', r.clone()); return r; }
       } catch (err) {}
-      return (await c.match(req, {ignoreSearch: true})) || (await c.match('./index.html')) || Response.error();
+      return (await c.match('./index.html')) || (await c.match(req, {ignoreSearch: true})) || Response.error(); // index.html is always the newest saved copy
     }));
     return;
   }
